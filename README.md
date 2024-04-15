@@ -9,8 +9,9 @@ HYP2UE_T1 Hypermedia 2 Serverseitige Programmierung | 15.04.2024 | Wolfgang Hoch
 Zunächst muss der Startercode im Ordner `login` lauffähig gemacht werden. Es handelt sich dabei um ein auf *fhooe/router-skeleton* basierendes Projekt. Folgende Dinge sind zu tun.
 
 1. Basispfad in `public/index.php` in Zeile 54 anpassen.
-2. Projekt wie gewohnt aufrufen (zum Ordner `public` navigieren). Kommt eine Übersichtsseite funktioniert alles.
-3. Optional: Datenbank und User anlegen. Sind von Übung 4 das Datenbankschema "ue04_05_login" mit Tabelle "User" und beliebigen Accounts vorhanden, können diese verwendet werden oder mit der `register`-Anwendung von Übung 4 auch neue angelegt werden. Alternativ können mit der Route `/createdb` (bereits fertig implementiert) zwei Accounts "user1@email.com" und "user2@email.com", jeweils mit Passwort "geheim" angelegt werden. Fehlen Schema oder Tabelle, werden diese ebenfalls erzeugt.
+2. Projekt wie gewohnt aufrufen (zum Ordner `public` navigieren). Nun kommt vermutlich eine Fehlermeldung, dass `../vendor/autoload.php` nicht gefunden wird. Die Dependencies sind noch nicht installiert!
+3. Um diese zu installieren, zunächst eine Bash-Shell in den Docker-Container öffnen: `docker exec -it webapp /bin/bash`, dann in den Ordner des Projekts und den Unterordner `login` wechseln: `cd t1-ue05-YourTeamName/login`. Nun mit `composer install` die Dependencies installieren. Dies erzeugt den `vendor`-Ordner.
+4. Optional: Datenbank und User anlegen. Sind von Übung 4 das Datenbankschema "ue04_05_login" mit Tabelle "User" und beliebigen Accounts vorhanden, können diese verwendet werden oder mit der `register`-Anwendung von Übung 4 auch neue angelegt werden. Alternativ können mit der Route `/createdb` (bereits fertig implementiert) zwei Accounts "user1@email.com" und "user2@email.com", jeweils mit Passwort "geheim" angelegt werden. Fehlen Schema oder Tabelle, werden diese ebenfalls erzeugt.
 
 ## Die Routen anlegen
 

@@ -136,8 +136,7 @@ final class Login
         // TODO: Generiere einen Login-Hash mit der Klasse Utilities und speichere ihn in der Session unter dem Schlüssel "isLoggedIn".
         $email->generateLoginHash("isLoggedIn");
         // TODO: Leite mit dem Router-Objekt auf die geschützte Hauptseite "/main" weiter.
-        this.$router -> $router;
-        $router->redirect("/main");
+        $router->redirect("/main"); //wie auf router zugreifen?
     }
 
     /**
@@ -212,7 +211,7 @@ final class Login
     public function displayOutput(): void
     {
         // TODO: Rufe die Methode display() des Twig-Objekts auf, um das Template "login.html.twig" anzuzeigen.
-        $twig->display("login.html.twig");
+        $twig->display("login.html.twig"); //wie auf twig zugreifen?
         // TODO: Übergebe die E-Mail-Adresse aus dem Formular mit dem Schlüssel "email" (damit es vorausgefüllt ist) ...
         $email = $_POST['email'];
         // TODO: ... und das Array $this->messages, das alle Fehlermeldungen enthält, mit dem Schlüssel "messages".

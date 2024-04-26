@@ -93,7 +93,7 @@ $router->get("/main", function () use ($router, $twig) {
 
 $router->get("/logout", function () use ($router) {
     session_destroy();
-    print("cookies gelöscht.(*thumbs up*"); //wie löscht man cookies, wo ist das array
+     //wie löscht man cookies, wo ist das array
     $router->redirectTo("/");
 });
 

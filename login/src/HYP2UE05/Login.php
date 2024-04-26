@@ -3,11 +3,13 @@
 namespace HYP2UE05;
 
 use Fhooe\Router\Router;
+use MongoDB\BSON\Document;
 use PDO;
 use Twig\Environment;
 use Twig\Error\LoaderError;
 use Twig\Error\RuntimeError;
 use Twig\Error\SyntaxError;
+use Utilities\Utilities;
 
 /**
  * This class enables users to log in to the system with a provided username and password. Both items are matched with
@@ -83,9 +85,26 @@ final class Login
     public function isValid(): void
     {
         // TODO: Login-Daten validieren und für jeden Fehler die entsprechende Meldung im Array $this->messages speichern.
+
         // TODO: 1. Die E-Mail-Adresse darf nicht leer sein.
         // TODO: 2. Die E-Mail-Adresse muss ein gültiges Format haben.
         // TODO: 3. Das Passwort darf nicht leer sein.
+
+        $email = $_POST["email"];
+        $password = $_POST["password"];
+        $pattern = "/^[^\s@]+@[^\s@]+\.[^\s@]+$/"; //Pattern für email
+
+        if($email = null){
+            $this->messages[] = "Bitte Email Adresse eingeben";
+        }
+        if($password = null){
+            $this->messages[] = "Bitte Passwort eingeben";
+        }
+
+        if (preg_match_all($pattern, $email)) { }
+        else{$this->messages[] = "Bitte valide Email-Adresse eingeben";}
+
+
 
         // TODO: Nun die Logik implementieren, wie es weitergeht, nachdem die Eingaben überprüft wurden.
         // TODO: Überprüfen, ob $this->>messages leer ist. Wenn ja, dann sind es korrekte Daten und dann ..
@@ -94,8 +113,13 @@ final class Login
         // TODO: Gibt authenticateUser() true zurück, dann stimmen die Daten und es geht weiter mit der Methode business().
         // TODO: Gib authenticateUser() false zurück, dann ist die E-Mail-Adresse oder das Passwort falsch und es wird eine Fehlermeldung gespeichert.
 
-        // TODO: Egal ob Fehlermeldungen durch die 3 ersten Validierungen oder bei authenticateUser() aufgetreten sind,
-        // TODO: wir müssen die Login-Seite erneut anzeigen. Nach isValid() wird ohnehin displayOutput() aufgerufen, dort passiert das.
+        if ((count($this->messages) === 0)) {
+            if (!$this->authenticateUser()) {
+                $this->messages[] = "Invalid user name or password or account has not been activated yet.";
+            } else {
+                $this->business();
+            }
+        }
     }
 
     /**
@@ -108,10 +132,12 @@ final class Login
     protected function business(): void
     {
         // TODO: Speichere die E-Mail-Adresse in der Session, damit sie in der Template-Datei verwendet werden kann.
-
+        $email = $_POST['email'];
         // TODO: Generiere einen Login-Hash mit der Klasse Utilities und speichere ihn in der Session unter dem Schlüssel "isLoggedIn".
-
+        $email->generateLoginHash("isLoggedIn");
         // TODO: Leite mit dem Router-Objekt auf die geschützte Hauptseite "/main" weiter.
+        this.$router -> $router;
+        $router->redirect("/main");
     }
 
     /**
@@ -132,8 +158,23 @@ final class Login
         // TODO: Wenn das Passwort ein Rehash benötigt (password_needs_rehash()), dann wird das Passwort neu gehasht und in der Datenbank gespeichert. Dies wird mit der Methode updateUser() durchgeführt.
         // TODO: Wird kein passender Datensatz gefunden oder das Passwort stimmt nicht überein, dann gibt die Methode false zurück.
 
-        // This method just returns false for now. It needs to be fully implemented (see TODOs above).
-        return false;
+        $params = array(':email' => $_POST['email']);
+        $query = "SELECT email, password FROM user WHERE email = :email";
+
+        if ($this->dbh) {
+            $this->stmt = $this->dbh->prepare($query);
+            $this->stmt->execute($params);
+            $rows = $this->stmt->fetchAll();
+        }
+        if (count($rows) === 1 && password_verify($_POST['password'], $rows[0]->password)) {
+            if (password_needs_rehash($rows[0]->password, PASSWORD_DEFAULT)) {
+                $password = password_hash($_POST['password'], PASSWORD_DEFAULT);
+                $this->updateUser($password);
+            }
+            return true;
+        } else {
+            return false;
+        }
     }
 
     /**
@@ -148,6 +189,18 @@ final class Login
         // TODO: Ein prepared Statement wird benötigt, um SQL-Injections zu verhindern. Verwende :password und :iduser als Platzhalter für das Passwort und die ID.
         // TODO: Führe das Statement aus und übergebe die Parameter.
         // TODO: Der Parameter $password enthält das neue, bereits gehashte Passwort, das in der Datenbank gespeichert werden soll.
+        $pdo = connectToDatabase();
+
+        $iduser = $_POST['iduser'];
+        $password = $_POST['password'];
+
+        $sql = "UPDATE User WHERE $iduser = :iduser SET $password = :password ";
+        $stmt = $pdo->prepare($sql);
+
+        $stmt->bindParam(':iduser', $iduser);
+        $stmt->bindParam(':password', $password);
+
+        $stmt->excute();
     }
 
     /**
@@ -159,7 +212,10 @@ final class Login
     public function displayOutput(): void
     {
         // TODO: Rufe die Methode display() des Twig-Objekts auf, um das Template "login.html.twig" anzuzeigen.
+        $twig->display("login.html.twig");
         // TODO: Übergebe die E-Mail-Adresse aus dem Formular mit dem Schlüssel "email" (damit es vorausgefüllt ist) ...
+        $email = $_POST['email'];
         // TODO: ... und das Array $this->messages, das alle Fehlermeldungen enthält, mit dem Schlüssel "messages".
+        $messages = $_POST['mesages'];
     }
 }

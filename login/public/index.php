@@ -20,7 +20,7 @@ require "../vendor/autoload.php";
  * When working with sessions, start them here.
  */
 // TODO: Session starten (bzw. fortführen).
-//session_start();
+session_start();
 
 /**
  * Instantiated Router invocation. Create an object, define the routes and run it.
@@ -51,7 +51,7 @@ $twig->addExtension(new SessionExtension());
 $twig->addExtension(new DebugExtension());
 
 // Set a base path if your code is not in your server's document root.
-$router->setBasePath("/t1-ue05-YourTeamName/login/public");
+$router->setBasePath("/t1-ue05-sad-single/login/public");
 
 // Set a 404 callback that is executed when no route matches.
 // Example for the use of an arrow function. It automatically includes variables from the parent scope (such as $twig).
@@ -65,14 +65,37 @@ $router->get("/", function () use ($twig) {
 // TODO: Route für "GET /login" definieren und Template "login.html.twig" anzeigen.
 // TODO: Die Route absichern, sodass sie nicht aufgerufen werden kann, wenn Benutzer*in bereits eingeloggt ist (sonst auf "/main" umleiten).
 
+$router->get("/login", function () use ($router, $twig) {
+    RouteGuard::requireNotLoggedIn($router, "/main");
+    $twig->display("login.html.twig");
+});
+
+
+
 // TODO: Route für "POST /login" definieren und Login-Logik implementieren.
 // TODO: Login-Objekt anlegen (mit Twig- und Router-Objekt) und isValid()- und displayOutput()-Methoden aufrufen.
+
+$router->post("/login", function (){
+    $login = new Login;
+    $login->isValid();
+    $login->displayOutput();
+});
 
 // TODO: Route für "GET /main" definieren und Template "main.html.twig" anzeigen.
 // TODO: Die Route absichern, sodass sie nur aufgerufen werden kann, wenn Benutzer*in eingeloggt ist (sonst auf "/login" umleiten).
 
+$router->get("/main", function () use ($router, $twig) {
+    RouteGuard::requireLoggedIn($router, "/login");
+    $twig->display("main.html.twig");
+});
 // TODO: Route für "GET /logout" definieren und Benutzer*in ausloggen.
 // TODO: Session-Array löschen, Cookie löschen, Session beenden und auf "/" umleiten.
+
+$router->get("/logout", function () use ($router) {
+    session_destroy();
+    print("cookies gelöscht.(*thumbs up*"); //wie löscht man cookies, wo ist das array
+    $router->redirectTo("/");
+});
 
 $router->get("/createdb", function () use ($twig) {
     $createDB = new CreateDB($twig);
